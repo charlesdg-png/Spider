@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prototype – Désidérata partenaire</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --line: #d7ddea;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --danger: #dc2626;
+      --ok: #15803d;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --disabled-bg: #e5e7eb;
+      --disabled-text: #9ca3af;
+
+      --family-appearance-bg: #fff7ed;
+      --family-appearance-border: #fed7aa;
+      --family-appearance-title: #c2410c;
+
+      --family-psycho-bg: #f0fdf4;
+      --family-psycho-border: #bbf7d0;
+      --family-psycho-title: #15803d;
+
+      --family-intellect-bg: #eff6ff;
+      --family-intellect-border: #bfdbfe;
+      --family-intellect-title: #1d4ed8;
+
+      --family-life-bg: #faf5ff;
+      --family-life-border: #e9d5ff;
+      --family-life-title: #7c3aed;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 0.78fr 1.62fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .top-controls {
+      margin-bottom: 16px;
+    }
+
+    .slider-card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      background: #fbfdff;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+
+    .slider-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .slider-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .slider-help {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.35;
+    }
+
+    .slider-input {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .slider-scale {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .family-groups {
+      display: grid;
+      gap: 16px;
+    }
+
+    .family-block {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .family-block.family-appearance {
+      background: var(--family-appearance-bg);
+      border-color: var(--family-appearance-border);
+    }
+
+    .family-block.family-psycho {
+      background: var(--family-psycho-bg);
+      border-color: var(--family-psycho-border);
+    }
+
+    .family-block.family-intellect {
+      background: var(--family-intellect-bg);
+      border-color: var(--family-intellect-border);
+    }
+
+    .family-block.family-life {
+      background: var(--family-life-bg);
+      border-color: var(--family-life-border);
+    }
+
+    .family-header {
+      margin-bottom: 10px;
+    }
+
+    .family-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 4px;
+    }
+
+    .family-title.family-appearance { color: var(--family-appearance-title); }
+    .family-title.family-psycho { color: var(--family-psycho-title); }
+    .family-title.family-intellect { color: var(--family-intellect-title); }
+    .family-title.family-life { color: var(--family-life-title); }
+
+    .family-subtitle {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .criteria-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .criterion {
+      display: grid;
+      grid-template-columns: 16px 1fr 58px 44px 44px;
+      gap: 8px;
+      align-items: center;
+      padding: 10px 10px;
+      border: 1px solid rgba(255,255,255,0.7);
+      border-radius: 12px;
+      background: rgba(255,255,255,0.58);
+    }
+
+    .criterion .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .criterion .name {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .criterion .pct {
+      text-align: right;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .criterion button {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 0;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 16px;
+      line-height: 1;
+      transition: opacity 0.15s ease, filter 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .criterion button.minus {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .criterion button.plus {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .criterion button:hover:not(:disabled) {
+      filter: brightness(0.98);
+    }
+
+    .criterion button:disabled {
+      background: var(--disabled-bg);
+      color: var(--disabled-text);
+      cursor: not-allowed;
+      opacity: 1;
+    }
+
+    .radar-side {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 220px;
+      gap: 16px;
+      align-items: start;
+      margin-bottom: 14px;
+    }
+
+    .progress-inline {
+      min-width: 0;
+    }
+
+    .progress-secondary {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 18px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #d1d5db;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb 0%, #1d4ed8 100%);
+      transition: width 0.15s ease;
+    }
+
+    .progress-track.warn .progress-fill {
+      background: linear-gradient(90deg, #dc2626 0%, #b91c1c 100%);
+    }
+
+    .progress-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .metric-card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      background: #fbfdff;
+    }
+
+    .metric-card .label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .metric-card .value {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .metric-card .hint {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .svg-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #fbfdff 0%, #f7faff 100%);
+      border: 1px solid #e8edf7;
+      padding: 8px;
+    }
+
+    svg {
+      width: 100%;
+      max-width: 1160px;
+      height: auto;
+      display: block;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    button.action {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button.action.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    button.action:hover {
+      filter: brightness(0.98);
+    }
+
+    .status {
+      margin-top: 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .status.ok { color: var(--ok); }
+    .status.warn { color: var(--danger); }
+
+    @media (max-width: 1180px) {
+      .layout { grid-template-columns: 1fr; }
+      .metrics-grid { grid-template-columns: 1fr; }
+      .criterion { grid-template-columns: 16px 1fr 58px 44px 44px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="layout">
+      <div class="panel">
+        <div class="top-controls">
+          <div class="slider-card">
+            <div class="slider-top">
+              <div class="slider-title">Potentiel</div>
+              <div class="slider-value" id="potentialValueLabel">500</div>
+            </div>
+            <input id="potentialSlider" class="slider-input" type="range" min="200" max="1000" step="50" />
+            <div class="slider-scale">
+              <span id="potentialMinLabel">200</span>
+              <span id="potentialMaxLabel">1000</span>
+            </div>
+            <div class="slider-help">
+              Plus le potentiel est élevé, plus la personne peut exprimer des attentes fortes sur plusieurs critères à la fois.
+            </div>
+          </div>
+        </div>
+
+        <div id="familyGroups" class="family-groups"></div>
+      </div>
+
+      <div class="radar-side">
+        <div class="panel">
+          <div class="metrics-grid">
+            <div class="progress-inline">
+              <div class="progress-secondary" id="progressSecondaryLabel">0% du potentiel utilisé</div>
+              <div class="progress-track" id="progressTrack">
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+              <div class="progress-footer">
+                <span id="remainingLabel">Potentiel restant : 0</span>
+                <span id="usedLabel">Utilisé : 0 / 0</span>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="label">Indice de radicalité</div>
+              <div class="value" id="radicalityLabel">0</div>
+              <div class="hint">
+                0 = préférences très réparties<br>
+                100 = préférences très concentrées
+              </div>
+            </div>
+          </div>
+
+          <div class="svg-wrap">
+            <svg id="radarSvg" viewBox="0 0 1000 1000" aria-label="Radar des préférences partenaire"></svg>
+          </div>
+
+          <div class="actions">
+            <button class="action" id="resetBtn">Réinitialiser</button>
+            <button class="action primary" id="exportBtn">Exporter en PNG</button>
+          </div>
+
+          <div id="statusMessage" class="status ok">Potentiel respecté.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const svg = document.getElementById('radarSvg');
+    const familyGroups = document.getElementById('familyGroups');
+    const statusMessage = document.getElementById('statusMessage');
+
+    const progressFill = document.getElementById('progressFill');
+    const progressTrack = document.getElementById('progressTrack');
+    const progressSecondaryLabel = document.getElementById('progressSecondaryLabel');
+    const remainingLabel = document.getElementById('remainingLabel');
+    const usedLabel = document.getElementById('usedLabel');
+    const radicalityLabel = document.getElementById('radicalityLabel');
+
+    const potentialSlider = document.getElementById('potentialSlider');
+    const potentialValueLabel = document.getElementById('potentialValueLabel');
+    const potentialMinLabel = document.getElementById('potentialMinLabel');
+    const potentialMaxLabel = document.getElementById('potentialMaxLabel');
+
+    const WIDTH = 1000;
+    const HEIGHT = 1000;
+    const cx = WIDTH / 2;
+    const cy = HEIGHT / 2;
+    const maxR = 290;
+    const rings = 5;
+    const maxPerCriterion = 100;
+
+    const criteria = [
+      { name: 'Attirance physique', family: 'appearance', color: '#ea580c' },
+      { name: 'Charisme / présence', family: 'appearance', color: '#f97316' },
+      { name: 'Compatibilité sexuelle', family: 'appearance', color: '#fb7185' },
+
+      { name: 'Communication', family: 'psycho', color: '#ec4899' },
+      { name: 'Gentillesse / bienveillance', family: 'psycho', color: '#10b981' },
+      { name: 'Stabilité émotionnelle', family: 'psycho', color: '#16a34a' },
+
+      { name: 'Culture générale', family: 'intellect', color: '#3b82f6' },
+      { name: 'Intelligence', family: 'intellect', color: '#1d4ed8' },
+      { name: 'Niveau d’études / parcours', family: 'intellect', color: '#2563eb' },
+
+      { name: 'Ambition / motivation', family: 'life', color: '#7c3aed' },
+      { name: 'Situation matérielle / stabilité professionnelle', family: 'life', color: '#8b5cf6' },
+      { name: 'Valeurs, vision du couple et mode de vie', family: 'life', color: '#9333ea' }
+    ];
+
+    const familyMeta = {
+      appearance: {
+        title: 'Apparence, attraction et présence',
+        subtitle: 'Ce qui relève de l’attrait physique, du magnétisme et de l’alchimie intime.',
+        className: 'family-appearance'
+      },
+      psycho: {
+        title: 'Personnalité et relationnel',
+        subtitle: 'Tempérament, communication, douceur et équilibre émotionnel.',
+        className: 'family-psycho'
+      },
+      intellect: {
+        title: 'Dimension intellectuelle',
+        subtitle: 'Réflexion, culture, études et stimulation mentale.',
+        className: 'family-intellect'
+      },
+      life: {
+        title: 'Projection de vie',
+        subtitle: 'Stabilité, ambition et compatibilité profonde sur la vision de la vie commune.',
+        className: 'family-life'
+      }
+    };
+
+    const familyOrder = ['appearance', 'psycho', 'intellect', 'life'];
+
+    const potentialMin = 200;
+    const potentialMax = 1000;
+    const potentialStep = 50;
+
+    let allowedTotal = 500;
+    let values = [];
+    let draggingIndex = null;
+
+    const NS = 'http://www.w3.org/2000/svg';
+
+    function initSlider() {
+      potentialSlider.min = potentialMin;
+      potentialSlider.max = potentialMax;
+      potentialSlider.step = potentialStep;
+      potentialSlider.value = allowedTotal;
+
+      potentialValueLabel.textContent = allowedTotal;
+      potentialMinLabel.textContent = potentialMin;
+      potentialMaxLabel.textContent = potentialMax;
+    }
+
+    function distributeTotalAcrossCriteria(total) {
+      const baseValue = Math.floor(total / criteria.length);
+      const remainder = total - (baseValue * criteria.length);
+      const newValues = new Array(criteria.length).fill(baseValue);
+      for (let i = 0; i < remainder; i++) newValues[i] += 1;
+      return newValues;
+    }
+
+    function totalUsed() {
+      return values.reduce((sum, v) => sum + v, 0);
+    }
+
+    function canIncreaseCriterion(index, delta = 5) {
+      if (values[index] >= maxPerCriterion) return false;
+      const nextValue = Math.min(maxPerCriterion, values[index] + delta);
+      const totalAfter = totalUsed() - values[index] + nextValue;
+      return totalAfter <= allowedTotal + 0.001;
+    }
+
+    function trySetValue(index, newValue) {
+      const clamped = Math.max(0, Math.min(maxPerCriterion, newValue));
+      const nextTotal = totalUsed() - values[index] + clamped;
+      if (nextTotal <= allowedTotal + 0.001) {
+        values[index] = clamped;
+        return true;
+      }
+      return false;
+    }
+
+    function polarToCartesian(index, ratio) {
+      const angle = -Math.PI / 2 + (index * 2 * Math.PI / criteria.length);
+      return {
+        x: cx + Math.cos(angle) * ratio * maxR,
+        y: cy + Math.sin(angle) * ratio * maxR,
+        angle
+      };
+    }
+
+    function createSvgElement(tag, attrs = {}) {
+      const el = document.createElementNS(NS, tag);
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+      return el;
+    }
+
+    function computeHeterogeneityIndex() {
+      const nonZero = values.filter(v => v > 0);
+      if (nonZero.length === 0) return 0;
+      const mean = values.reduce((a, b) => a + b, 0) / values.length;
+      if (mean === 0) return 0;
+      const variance = values.reduce((sum, v) => sum + Math.pow(v - mean, 2), 0) / values.length;
+      const stdDev = Math.sqrt(variance);
+      const cv = stdDev / mean;
+      const score = 100 / (1 + cv * 2.5);
+      return Math.max(0, Math.min(100, Math.round(score)));
+    }
+
+    function computeRadicalityIndex() {
+      return 100 - computeHeterogeneityIndex();
+    }
+
+    function splitLabel(text, maxCharsPerLine = 34, maxLines = 3) {
+      const words = text.split(' ');
+      const lines = [];
+      let current = '';
+
+      for (const word of words) {
+        const candidate = current ? `${current} ${word}` : word;
+        if (candidate.length <= maxCharsPerLine) {
+          current = candidate;
+        } else {
+          if (current) lines.push(current);
+          current = word;
+        }
+      }
+      if (current) lines.push(current);
+      return lines.slice(0, maxLines);
+    }
+
+    function appendWrappedSvgText(parent, x, y, textValue, color, anchor) {
+      const text = createSvgElement('text', {
+        x,
+        y,
+        'font-size': 14,
+        'font-weight': 700,
+        fill: color,
+        'text-anchor': anchor
+      });
+
+      const lines = splitLabel(textValue, 34, 3);
+      const lineHeight = 17;
+      const startDy = -((lines.length - 1) * lineHeight) / 2;
+
+      lines.forEach((line, idx) => {
+        const tspan = createSvgElement('tspan', {
+          x,
+          dy: idx === 0 ? startDy : lineHeight
+        });
+        tspan.textContent = line;
+        text.appendChild(tspan);
+      });
+
+      parent.appendChild(text);
+    }
+
+    function renderFamilyGroups() {
+      familyGroups.innerHTML = '';
+      for (const familyKey of familyOrder) {
+        const meta = familyMeta[familyKey];
+        const members = criteria
+          .map((c, index) => ({ ...c, index }))
+          .filter(c => c.family === familyKey);
+
+        const block = document.createElement('div');
+        block.className = `family-block ${meta.className}`;
+
+        const header = document.createElement('div');
+        header.className = 'family-header';
+        header.innerHTML = `
+          <div class="family-title ${meta.className}">${meta.title}</div>
+          <p class="family-subtitle">${meta.subtitle}</p>
+        `;
+        block.appendChild(header);
+
+        const list = document.createElement('div');
+        list.className = 'criteria-list';
+
+        for (const item of members) {
+          const i = item.index;
+          const isAtMaxValue = values[i] >= maxPerCriterion;
+          const plusDisabled = isAtMaxValue || !canIncreaseCriterion(i, 5);
+          const minusDisabled = values[i] <= 0;
+
+          const row = document.createElement('div');
+          row.className = 'criterion';
+          row.innerHTML = `
+            <span class="swatch" style="background:${item.color}"></span>
+            <div class="name">${item.name}</div>
+            <div class="pct">${values[i]}%</div>
+            <button class="minus" title="Diminuer" ${minusDisabled ? 'disabled' : ''}>−</button>
+            <button class="plus" title="Augmenter" ${plusDisabled ? 'disabled' : ''}>+</button>
+          `;
+
+          const minusBtn = row.querySelector('.minus');
+          if (!minusBtn.disabled) {
+            minusBtn.addEventListener('click', () => {
+              values[i] = Math.max(0, values[i] - 5);
+              draw();
+            });
+          }
+
+          const plusBtn = row.querySelector('.plus');
+          if (!plusBtn.disabled) {
+            plusBtn.addEventListener('click', () => {
+              trySetValue(i, values[i] + 5);
+              draw();
+            });
+          }
+
+          list.appendChild(row);
+        }
+
+        block.appendChild(list);
+        familyGroups.appendChild(block);
+      }
+    }
+
+    function updateMetrics() {
+      const used = totalUsed();
+      const remaining = Math.max(0, allowedTotal - used);
+      const usagePct = allowedTotal > 0 ? Math.min((used / allowedTotal) * 100, 100) : 0;
+      const radicality = computeRadicalityIndex();
+
+      progressFill.style.width = `${usagePct}%`;
+      progressSecondaryLabel.textContent = `${usagePct.toFixed(0)}% du potentiel utilisé`;
+      remainingLabel.textContent = `Potentiel restant : ${remaining.toFixed(0)}`;
+      usedLabel.textContent = `Utilisé : ${used.toFixed(0)} / ${allowedTotal.toFixed(0)}`;
+      radicalityLabel.textContent = radicality;
+      potentialValueLabel.textContent = allowedTotal;
+
+      if (used <= allowedTotal + 0.001) {
+        progressTrack.classList.remove('warn');
+        statusMessage.textContent = 'Potentiel respecté.';
+        statusMessage.className = 'status ok';
+      } else {
+        progressTrack.classList.add('warn');
+        statusMessage.textContent = 'Potentiel dépassé.';
+        statusMessage.className = 'status warn';
+      }
+    }
+
+    function drawRadar() {
+      svg.innerHTML = '';
+
+      for (let r = 1; r <= rings; r++) {
+        const circle = createSvgElement('circle', {
+          cx,
+          cy,
+          r: (maxR / rings) * r,
+          fill: 'none',
+          stroke: '#d7ddea',
+          'stroke-width': r === rings ? 1.8 : 1,
+          'stroke-dasharray': r === rings ? '0' : '5 5'
+        });
+        svg.appendChild(circle);
+      }
+
+      criteria.forEach((criterion, i) => {
+        const end = polarToCartesian(i, 1);
+        const axis = createSvgElement('line', {
+          x1: cx,
+          y1: cy,
+          x2: end.x,
+          y2: end.y,
+          stroke: '#c7d2e3',
+          'stroke-width': 1.2
+        });
+        svg.appendChild(axis);
+
+        const labelPos = polarToCartesian(i, 1.23);
+        const anchor = labelPos.x < cx - 25 ? 'end' : labelPos.x > cx + 25 ? 'start' : 'middle';
+        appendWrappedSvgText(svg, labelPos.x, labelPos.y, criterion.name, criterion.color, anchor);
+      });
+
+      const points = values.map((v, i) => polarToCartesian(i, v / 100));
+      const pointsAttr = points.map(p => `${p.x},${p.y}`).join(' ');
+
+      const polygon = createSvgElement('polygon', {
+        points: pointsAttr,
+        fill: 'rgba(37, 99, 235, 0.18)',
+        stroke: '#2563eb',
+        'stroke-width': 3
+      });
+      svg.appendChild(polygon);
+
+      points.forEach((p, i) => {
+        const guide = createSvgElement('line', {
+          x1: cx,
+          y1: cy,
+          x2: p.x,
+          y2: p.y,
+          stroke: criteria[i].color,
+          'stroke-width': 3,
+          'stroke-linecap': 'round'
+        });
+        svg.appendChild(guide);
+
+        const handle = createSvgElement('circle', {
+          cx: p.x,
+          cy: p.y,
+          r: 11,
+          fill: criteria[i].color,
+          stroke: '#ffffff',
+          'stroke-width': 4,
+          'data-index': i,
+          style: 'cursor: grab;'
+        });
+        handle.addEventListener('pointerdown', onPointerDown);
+        svg.appendChild(handle);
+      });
+
+      const center = createSvgElement('circle', {
+        cx, cy, r: 7, fill: '#1e3a8a'
+      });
+      svg.appendChild(center);
+    }
+
+    function svgPointFromEvent(event) {
+      const pt = svg.createSVGPoint();
+      pt.x = event.clientX;
+      pt.y = event.clientY;
+      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    }
+
+    function onPointerDown(event) {
+      draggingIndex = Number(event.target.getAttribute('data-index'));
+      event.target.setPointerCapture(event.pointerId);
+      svg.addEventListener('pointermove', onPointerMove);
+      svg.addEventListener('pointerup', onPointerUp);
+      svg.addEventListener('pointercancel', onPointerUp);
+    }
+
+    function onPointerMove(event) {
+      if (draggingIndex === null) return;
+
+      const p = svgPointFromEvent(event);
+      const dx = p.x - cx;
+      const dy = p.y - cy;
+      const axisAngle = -Math.PI / 2 + (draggingIndex * 2 * Math.PI / criteria.length);
+      const projected = dx * Math.cos(axisAngle) + dy * Math.sin(axisAngle);
+      const ratio = Math.max(0, Math.min(1, projected / maxR));
+      const candidateValue = Math.round(ratio * 100);
+
+      trySetValue(draggingIndex, candidateValue);
+      draw();
+    }
+
+    function onPointerUp() {
+      draggingIndex = null;
+      svg.removeEventListener('pointermove', onPointerMove);
+      svg.removeEventListener('pointerup', onPointerUp);
+      svg.removeEventListener('pointercancel', onPointerUp);
+    }
+
+    function resetToCurrentPotential() {
+      allowedTotal = Number(potentialSlider.value);
+      values = distributeTotalAcrossCriteria(allowedTotal);
+    }
+
+    function draw() {
+      renderFamilyGroups();
+      updateMetrics();
+      drawRadar();
+    }
+
+    potentialSlider.addEventListener('input', () => {
+      allowedTotal = Number(potentialSlider.value);
+      draw();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      resetToCurrentPotential();
+      draw();
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const serializer = new XMLSerializer();
+      const source = serializer.serializeToString(svg);
+      const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = WIDTH;
+        canvas.height = HEIGHT;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+        ctx.drawImage(img, 0, 0);
+        URL.revokeObjectURL(url);
+
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = 'desiderata-partenaire-radar.png';
+        a.click();
+      };
+
+      img.src = url;
+    });
+
+    initSlider();
+    resetToCurrentPotential();
+    draw();
+  </script>
+</body>
+</html>
